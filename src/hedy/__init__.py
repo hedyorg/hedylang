@@ -662,17 +662,29 @@ class ExtractAST(Transformer[lark.Token, lark.ParseTree]):
     def NOT_LETTER_OR_NUMERAL(self, args):
         return ''.join([str(c) for c in args])
 
+    @staticmethod
+    def _meta_from_token(token):
+        meta = lark.tree.Meta()
+        meta.empty = False
+        meta.line = token.line
+        meta.column = token.column
+        meta.start_pos = token.start_pos
+        meta.end_line = token.end_line
+        meta.end_column = token.end_column
+        meta.end_pos = token.end_pos
+        return meta
+
     def INT(self, args):
-        return Tree('integer', [str(args)])
+        return Tree('integer', [str(args)], self._meta_from_token(args))
 
     def NUMBER(self, args):
-        return Tree('number', [str(args)])
+        return Tree('number', [str(args)], self._meta_from_token(args))
 
     def POSITIVE_NUMBER(self, args):
-        return Tree('number', [str(args)])
+        return Tree('number', [str(args)], self._meta_from_token(args))
 
     def NEGATIVE_NUMBER(self, args):
-        return Tree('number', [str(args)])
+        return Tree('number', [str(args)], self._meta_from_token(args))
 
     def TRUE(self, args):
         return Tree('true', [str(args)])
@@ -942,7 +954,11 @@ class TypeValidator(Transformer):
         if ConvertToPython.is_float(number):
             return self.to_typed_tree(tree, HedyType.float)
         # We managed to parse a number that cannot be parsed by python
-        raise exceptions.ParseException(level=self.level, location='', found=number)
+        raise exceptions.ParseException(
+            level=self.level,
+            location=[tree.meta.line, tree.meta.column],
+            found=number,
+        )
 
     def true(self, tree):
         return self.to_typed_tree(tree, HedyType.boolean)
