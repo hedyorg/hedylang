@@ -35,14 +35,14 @@ green: yeşil
 if: eğer
 in: şunda
 input: girdi
-is: eşit
+is: eşittir|eşit
 left: sol
 length: uzunluk
 not_in: şunda değil
 or: veya
 orange: turuncu
 pink: pembe
-play: oynat
+play: çal|oynat
 pressed: basılı
 print: yazdır
 purple: mor
@@ -65,3 +65,4 @@ while: şu iken
 white: beyaz
 with: şununla
 yellow: sarı
+answer: cevap
