@@ -81,6 +81,14 @@ class UnusedVariableException(WarningException):
 
 class ParseException(HedyException):
     def __init__(self, level, location, found, fixed_code=None):
+        if (
+            not isinstance(location, (list, tuple))
+            or len(location) != 2
+            or not all(isinstance(coord, int) and not isinstance(coord, bool) for coord in location)
+        ):
+            raise ValueError(
+                f"ParseException location must be a 2-element (line, column) sequence of ints, got {location!r}"
+            )
         super().__init__('Parse',
                          level=level,
                          location=location,
