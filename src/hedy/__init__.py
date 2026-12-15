@@ -4309,7 +4309,7 @@ def create_AST(input_string, level, lang="en"):
 
 
 def determine_roles(lookup, input_string, level, lang):
-    all_vars = all_variables(input_string, level, lang)
+    all_vars = list(set(str(v.name) for v in lookup.get_only_vars()))
     roles_dictionary: dict[str, Role] = {}
     for var in all_vars:
         assignments = [x for x in lookup.get_all() if x.name == var]
@@ -4348,7 +4348,8 @@ def transpile_inner(input_string: str, level: int, lang="en", populate_source_ma
 
     try:
         abstract_syntax_tree, lookup_table, commands = create_AST(input_string, level, lang)
-        log['ast'].debug(repr_tree(abstract_syntax_tree))
+        if log['ast'].isEnabledFor(logging.DEBUG):
+            log['ast'].debug(repr_tree(abstract_syntax_tree))
 
         roles_of_variables = determine_roles(lookup_table, input_string, level, lang)
         info = AstInfo(source_map, commands, roles_of_variables)

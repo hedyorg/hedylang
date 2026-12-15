@@ -1,16 +1,19 @@
 command: += error_repeat_dep_8 | if_pressed_without_else | if_pressed if_pressed_elses? -= error_invalid_space | error_else_no_if
 
 _commands: (_SPACE command) (_EOL (_SPACE command))*
+_opt_eol: _EOL?
+_opt_spaces: _SPACE*
+_pressed_key: LETTER_OR_NUMERAL | NAME
 
 if_clause: _SPACE* _IF (condition) _SPACE? _EOL _commands _EOL? _END_BLOCK
 else_clause: _SPACE* _ELSE _EOL _commands _EOL? _END_BLOCK
 elif_clause: _SPACE* _ELIF (condition) _SPACE? _EOL _commands _EOL? _END_BLOCK
 
 // from level 9 on if_pressed is implemented slightly differently
-if_pressed: _IF (LETTER_OR_NUMERAL | NAME) _IS _PRESSED _EOL (_SPACE command) (_EOL _SPACE command)* _EOL? _END_BLOCK
-if_pressed_else: _IF (LETTER_OR_NUMERAL | NAME) _IS _PRESSED _EOL (_SPACE command) (_EOL _SPACE command)* _EOL? _END_BLOCK (_SPACE)* _ELSE (_SPACE)* _EOL (_SPACE command) (_EOL _SPACE command)* _EOL? _END_BLOCK
+if_pressed: _IF _pressed_key _IS _PRESSED _EOL _commands _opt_eol _END_BLOCK
+if_pressed_else: _IF _pressed_key _IS _PRESSED _EOL _commands _opt_eol _END_BLOCK _opt_spaces _ELSE _opt_spaces _EOL _commands _opt_eol _END_BLOCK
 if_pressed_without_else: if_pressed
-if_pressed_elses: _EOL (_SPACE)* _ELSE (_SPACE)* _EOL (_SPACE command) (_EOL _SPACE command)* _EOL? _END_BLOCK
+if_pressed_elses: _EOL _opt_spaces _ELSE _opt_spaces _EOL _commands _opt_eol _END_BLOCK
 
 repeat.1: _REPEAT (INT | var_access) _TIMES _SPACE? _EOL _commands _EOL? _END_BLOCK
 error_repeat_dep_8:<old_rule_to_error repeat>
