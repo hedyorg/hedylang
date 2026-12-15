@@ -1,10 +1,14 @@
 
 // FUNCTIONS =====================================================================
 command:+= call | error_nested_define | return
-_non_empty_program: _EOL* (define | command | error_invalid) _SPACE* (_EOL+ (define | command) _SPACE*)* _EOL* //lines may end on spaces and might be separated by many newlines
+_opt_eols: _EOL*
+_first_stmt: define | command | error_invalid
+_next_stmt: define | command
+_more_stmts: (_EOL+ _next_stmt _opt_spaces)*
+_non_empty_program: _opt_eols _first_stmt _opt_spaces _more_stmts _opt_eols //lines may end on spaces and might be separated by many newlines
 
 error_nested_define: define
-define: _DEFINE function_name (_SPACE _WITH arguments)? _EOL (_SPACE command) (_EOL _SPACE command)* _EOL? _END_BLOCK
+define: _DEFINE function_name (_SPACE _WITH arguments)? _EOL _commands _opt_eol _END_BLOCK
 call: _CALL function_name (_SPACE _WITH arguments)?
 
 ?arguments: argument (_COMMA argument)* -> arguments
