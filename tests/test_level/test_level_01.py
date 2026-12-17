@@ -246,6 +246,61 @@ class TestsLevel1(HedyTester):
 
         self.multi_level_tester(code=code, expected=expected, max_level=6)
 
+    def test_play_local_note_name_tr(self):
+        code = "oynat sol"
+        expected = self.play_transpiled("'G'")
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, expected=expected, lang='tr')
+
+    def test_play_local_note_name_with_octave_tr(self):
+        code = "oynat sol4"
+        expected = self.play_transpiled("'G4'")
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, expected=expected, lang='tr')
+
+    def test_play_local_note_name_upper_case_tr(self):
+        code = "oynat SOL4"
+        expected = self.play_transpiled("'G4'")
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, expected=expected, lang='tr')
+
+    def test_play_english_note_with_local_note_names_tr(self):
+        code = "oynat C4"
+        expected = self.play_transpiled("'C4'")
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, expected=expected, lang='tr')
+
+    def test_play_local_note_name_si_fr(self):
+        # in French and Spanish, si is the keyword for if, and here also the note B
+        code = "joue si"
+        expected = self.play_transpiled("'B'")
+
+        with self.with_note_names('fr'):
+            self.multi_level_tester(code=code, expected=expected, lang='fr')
+
+    def test_play_local_note_name_si_es(self):
+        code = "reproducir si"
+        expected = self.play_transpiled("'B'")
+
+        with self.with_note_names('es'):
+            self.multi_level_tester(code=code, expected=expected, lang='es')
+
+    def test_turn_left_and_play_local_note_name_tr(self):
+        # in Turkish, sol is the keyword for left, and here also the note G
+        code = textwrap.dedent("""\
+            döndür sol
+            oynat sol""")
+        expected = self.dedent(
+            "t.left(90)",
+            self.play_transpiled("'G'"))
+
+        with self.with_note_names('tr'):
+            self.single_level_tester(code=code, expected=expected, lang='tr')
+
     def test_print_answer_keyword_without_ask_prints_literal(self):
         code = "print answer"
         expected = "print(f'{globals().get(\"answer\", \"answer\")}')"

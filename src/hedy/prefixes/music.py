@@ -85,8 +85,20 @@ def present_in_notes_mapping(value):
     return note in notes_mapping.keys() or note in notes_mapping.values()
 
 
-def note_with_error(value, err):
+def english_note(note, local_notes):
+    """'SOL4' -> 'G4' with local_notes = {'SOL': 'G', ...}. Returns None if the note is not a local note name."""
+    octave = note[-1:] if '0' <= note[-1:] <= '9' else ''  # not isdigit(), which differs in Python and Skulpt
+    name = note[:len(note) - len(octave)]
+    if name in local_notes:
+        return local_notes[name] + octave
+    return None
+
+
+def note_with_error(value, err, local_notes=None):
+    """local_notes maps local note names to English letters, e.g. {'SOL': 'G'}."""
     note = str(value).upper()
+    if local_notes and not present_in_notes_mapping(note):
+        note = english_note(note, local_notes) or note
     if not present_in_notes_mapping(note):
         raise Exception(err.format(value))
     return notes_mapping.get(note, note)
