@@ -1,6 +1,7 @@
 import pytest
 
 from hedy.prefixes.normal import localize, to_latin_numeral, Value
+from hedy.prefixes.music import note_with_error
 
 localize_test_data = [
     # None and empty values
@@ -108,3 +109,35 @@ value_str_test_data = [
 def test_value(value, expected):
     result = value.__str__()
     assert result == expected
+
+
+note_names = {'DO': 'C', 'RE': 'D', 'MI': 'E', 'FA': 'F', 'SOL': 'G', 'LA': 'A', 'SI': 'B'}
+
+note_test_data = [
+    ('C', None, 'C4'),
+    ('c5', None, 'C5'),
+    ('1', None, 'C0'),
+    ('C', note_names, 'C4'),
+    ('B9', note_names, 'B9'),
+    ('sol', note_names, 'G4'),
+    ('Sol4', note_names, 'G4'),
+    ('do0', note_names, 'C0'),
+    ('si9', note_names, 'B9'),
+    ('70', note_names, 'B9'),
+]
+
+
+@pytest.mark.parametrize("value, local_notes, expected", note_test_data)
+def test_note_with_error(value, local_notes, expected):
+    assert note_with_error(value, 'not a note: {}', local_notes) == expected
+
+
+@pytest.mark.parametrize("value, local_notes", [
+    ('sol', None),
+    ('H', note_names),
+    ('sol10', note_names),
+    ('dol', note_names),
+])
+def test_note_with_error_raises(value, local_notes):
+    with pytest.raises(Exception, match=f'not a note: {value}'):
+        note_with_error(value, 'not a note: {}', local_notes)

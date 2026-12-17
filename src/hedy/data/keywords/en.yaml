@@ -40,6 +40,13 @@ is: is
 left: left
 length: length
 not_in: not in
+note_a: A
+note_b: B
+note_c: C
+note_d: D
+note_e: E
+note_f: F
+note_g: G
 or: or
 orange: orange
 pink: pink

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from .prefixes.normal import get_num_sys
-from .prefixes.music import present_in_notes_mapping
+from .prefixes.music import present_in_notes_mapping, english_note
 from hedy.sourcemap import SourceMap, source_map_transformer
-from hedy.content import KEYWORDS
+from hedy.content import KEYWORDS, ALL_KEYWORDS
 import dataclasses as dc
 import functools as ft
 import tempfile
@@ -326,6 +326,20 @@ def command_make_color_local(language):
         return english_colors
     else:
         return english_colors + color_commands_local(language)
+
+
+english_notes = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+
+
+def local_note_names(language):
+    """Maps each note name of a keyword language (keywords note_c to note_b) to its English letter, e.g.
+    {'DO': 'C', 'RE': 'D', ...}. English letters are skipped: they keep their meaning in every language."""
+    names = {}
+    for letter in english_notes:
+        for name in ALL_KEYWORDS.get(language, {}).get(f'note_{letter.lower()}', []):
+            if name and name.upper() not in english_notes:
+                names[name.upper()] = letter
+    return names
 
 
 # Commands and their types per level (only partially filled!)
@@ -1724,6 +1738,19 @@ class ConvertToPython(Transformer[lark.Token, str]):
         """ Identical to is_variable() but used in places where no return value is needed (thus, the different name)"""
         self.is_variable(var_name, access_line)
 
+    def note_to_english(self, note, access_line):
+        """'sol4' -> 'G4' if sol is a note name of the keyword language and not a variable. Anything else is
+        returned unchanged."""
+        english = english_note(str(note).upper(), local_note_names(self.language))
+        if english is None or self.lookup.get_matching(str(note), access_line):
+            return note
+        return english
+
+    def local_notes_argument(self):
+        """Extra note_with_error argument with the note names of the keyword language, or '' if there are none."""
+        local_notes = local_note_names(self.language)
+        return f', {local_notes}' if local_notes else ''
+
     def is_variable_with_definition(self, arg, access_line=100):
         """ In case the arguments is an unquoted string, this method checks if it is correct variable usage with
         definition. This method should be used in places where an unquoted text CANNOT be interpreted as a literal
@@ -1944,8 +1971,8 @@ class ConvertToPython_1(ConvertToPython):
         if not args:
             return self.make_play('C4', meta)
 
-        note = self.unpack(args[0]).upper()  # will we also support multiple notes at once?
-        return self.make_play(note, meta)
+        note = self.unpack(args[0])  # will we also support multiple notes at once?
+        return self.make_play(self.note_to_english(note, meta.line).upper(), meta)
 
     def comment(self, meta, args):
         return f"#{''.join(args)}"
@@ -2156,7 +2183,7 @@ class ConvertToPython_2(ConvertToPython_1):
         if not args:
             return self.make_play('C4', meta)
 
-        note = escape_var(self.unpack(args[0]))
+        note = self.note_to_english(escape_var(self.unpack(args[0])), meta.line)
         if present_in_notes_mapping(note):  # this is a supported note
             return self.make_play(note.upper(), meta)
 
@@ -2165,7 +2192,7 @@ class ConvertToPython_2(ConvertToPython_1):
 
         ex = make_value_error(Command.play, 'suggestion_note', self.language)
         return textwrap.dedent(f"""\
-                play(note_with_error(localize({note}), {ex}))
+                play(note_with_error(localize({note}), {ex}{self.local_notes_argument()}))
                 time.sleep(0.5)""") + self.add_debug_breakpoint()
 
     def assign(self, meta, args):
@@ -2511,7 +2538,7 @@ class ConvertToPython_6(ConvertToPython_5):
             return self.make_play('C4', meta)
 
         arg = args[0]
-        note = escape_var(self.unpack(arg))
+        note = self.note_to_english(escape_var(self.unpack(arg)), meta.line)
         if present_in_notes_mapping(note):  # this is a supported note
             return self.make_play(str(note).upper(), meta)
 
@@ -2527,7 +2554,7 @@ class ConvertToPython_6(ConvertToPython_5):
 
         ex = make_value_error(Command.play, 'suggestion_note', self.language)
         return textwrap.dedent(f"""\
-                play(note_with_error(localize({arg}), {ex}))
+                play(note_with_error(localize({arg}), {ex}{self.local_notes_argument()}))
                 time.sleep(0.5)""") + self.add_debug_breakpoint()
 
     def process_arg_for_fstring(self, name, access_line=100, var_to_escape=''):
@@ -3011,7 +3038,7 @@ class ConvertToPython_12(ConvertToPython_11):
             return self.make_play('C4', meta)
 
         arg = args[0]
-        note = self.unpack(arg)
+        note = self.note_to_english(self.unpack(arg), meta.line)
         if present_in_notes_mapping(note):  # this is a supported note
             return self.make_play(str(note).upper(), meta)
 
@@ -3027,7 +3054,7 @@ class ConvertToPython_12(ConvertToPython_11):
 
         ex = make_value_error(Command.play, 'suggestion_note', self.language)
         return textwrap.dedent(f"""\
-                play(note_with_error(localize({arg}), {ex}))
+                play(note_with_error(localize({arg}), {ex}{self.local_notes_argument()}))
                 time.sleep(0.5)""") + self.add_debug_breakpoint()
 
     def addition(self, meta, args):

@@ -1165,6 +1165,31 @@ class TestsLevel2(HedyTester):
             max_level=5
         )
 
+    def test_play_var_named_like_local_note_name_tr(self):
+        # a variable named like a note is still a variable, so existing programs keep working
+        code = textwrap.dedent("""\
+            sol eşittir C4
+            oynat sol""")
+
+        expected = self.dedent(
+            "sol = 'C4'",
+            self.play_transpiled('sol', note_names=True))
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, translate=[], expected=expected, max_level=5, lang='tr')
+
+    def test_play_var_with_local_note_name_tr(self):
+        code = textwrap.dedent("""\
+            n eşittir sol
+            oynat n""")
+
+        expected = self.dedent(
+            "n = 'sol'",
+            self.play_transpiled('n', note_names=True))
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, translate=[], expected=expected, max_level=5, lang='tr')
+
     def test_play_undefined(self):
         code = textwrap.dedent("""\
             play n""")

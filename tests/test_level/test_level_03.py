@@ -1091,6 +1091,26 @@ class TestsLevel3(HedyTester):
             max_level=5
         )
 
+    def test_play_list_access_random_local_note_names_tr(self):
+        code = textwrap.dedent("""\
+            notalar eşittir do, mi, sol
+            oynat notalar içinden rastgele""")
+
+        expected = self.dedent(
+            "notalar = ['do', 'mi', 'sol']",
+            self.play_transpiled('random.choice(notalar)', note_names=True))
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(
+                code=code,
+                translate=[],
+                skip_faulty=False,
+                unused_allowed=True,
+                expected=expected,
+                max_level=5,
+                lang='tr'
+            )
+
     def test_play_list_access_random(self):
         code = textwrap.dedent("""\
             notes is C4, E4, D4, F4, G4

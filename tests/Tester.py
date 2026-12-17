@@ -11,6 +11,7 @@ import sys
 import io
 import os
 from contextlib import contextmanager
+from unittest import mock
 import inspect
 import unittest
 import typing
@@ -495,9 +496,21 @@ class HedyTester(unittest.TestCase):
               pass""")
 
     @staticmethod
-    def play_transpiled(arg):
+    def with_note_names(lang):
+        """Gives a keyword language the note names do, re, mi, fa, sol, la, si during a test. The real names come
+        from Weblate, so the tests set their own and don't break when translators change them."""
+        names = {'note_c': ['do'], 'note_d': ['re'], 'note_e': ['mi'], 'note_f': ['fa'],
+                 'note_g': ['sol'], 'note_a': ['la'], 'note_b': ['si']}
+        return mock.patch.dict(hedy.content.ALL_KEYWORDS[lang], names)
+
+    # The names of with_note_names, as the transpiler passes them to note_with_error
+    note_names_transpiled = "{'DO': 'C', 'RE': 'D', 'MI': 'E', 'FA': 'F', 'SOL': 'G', 'LA': 'A', 'SI': 'B'}"
+
+    @staticmethod
+    def play_transpiled(arg, note_names=False):
+        note_names_arg = f', {HedyTester.note_names_transpiled}' if note_names else ''
         return textwrap.dedent(f"""\
-            play(note_with_error(localize({arg}), {HedyTester.value_exception_transpiled()}))
+            play(note_with_error(localize({arg}), {HedyTester.value_exception_transpiled()}{note_names_arg}))
             time.sleep(0.5)""")
 
     @staticmethod

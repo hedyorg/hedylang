@@ -719,6 +719,18 @@ class TestsLevel12(HedyTester):
             expected=expected,
             max_level=17)
 
+    def test_play_var_named_like_local_note_name_tr(self):
+        code = textwrap.dedent("""\
+            sol = 'C4'
+            oynat sol""")
+
+        expected = self.dedent(
+            "sol = Value('C4')",
+            self.play_transpiled('sol.data', note_names=True))
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, translate=[], expected=expected, lang='tr')
+
     def test_play_arabic_number_var(self):
         code = textwrap.dedent("""\
             n is ١١
@@ -813,6 +825,25 @@ class TestsLevel12(HedyTester):
             self.play_transpiled('note.data'))
 
         self.multi_level_tester(code=code, expected=expected, max_level=12)
+
+    def test_play_input_local_note_names_tr(self):
+        code = textwrap.dedent("""\
+            nota = sor 'Bir nota ver'
+            oynat nota""")
+
+        expected = self.dedent(
+            self.input_transpiled('nota', 'Bir nota ver'),
+            self.play_transpiled('nota.data', note_names=True))
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, translate=[], expected=expected, max_level=12, lang='tr')
+
+    def test_play_quoted_local_note_name_tr(self):
+        code = "oynat 'sol4'"
+        expected = self.play_transpiled("'sol4'", note_names=True)
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, translate=[], expected=expected, lang='tr')
 
     def test_play_unquoted_text_gives_error(self):
         code = "play undef"

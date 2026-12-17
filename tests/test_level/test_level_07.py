@@ -806,6 +806,18 @@ class TestsLevel7(HedyTester):
             max_level=11
         )
 
+    def test_play_var_named_like_local_note_name_tr(self):
+        code = textwrap.dedent("""\
+            sol eşittir C4
+            oynat sol""")
+
+        expected = self.dedent(
+            "sol = Value('C4')",
+            self.play_transpiled('sol.data', note_names=True))
+
+        with self.with_note_names('tr'):
+            self.multi_level_tester(code=code, translate=[], expected=expected, max_level=11, lang='tr')
+
     def test_play_arabic_number_var(self):
         code = textwrap.dedent("""\
             n is ١١
