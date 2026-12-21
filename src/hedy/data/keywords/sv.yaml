@@ -10,7 +10,7 @@ clear: rensa
 color: färg
 define: definiera
 echo: eko
-elif: anom
+elif: annars om
 else: annars
 for: för
 forward: framåt
@@ -32,7 +32,7 @@ purple: lila
 random: slump
 range: intervall
 red: röd
-remove: radera
+remove: ta bort
 repeat: upprepa
 return: returnera
 right: höger
@@ -46,3 +46,23 @@ while: medan
 white: vit
 with: med
 yellow: gul
+d0: '0'
+d1: '1'
+d2: '2'
+d3: '3'
+d4: '4'
+d5: '5'
+d6: '6'
+d7: '7'
+d8: '8'
+d9: '9'
+comma: ','
+def: def
+'false': falskt
+'False': Falskt
+orange: orange
+play: spela
+quote: "'"
+'true': sant
+'True': Sant
+answer: svar
